@@ -1,4 +1,4 @@
-# 进化中心（evolvehub）— 插件与技能仓管理规范（RULE）
+# 能力中心（capability）— 插件与技能仓管理规范（RULE）
 
 本目录 = OkHuman 的插件与技能容器（与主程序完全解耦）。布局：
 插件目录**扁平**平铺在本目录下；技能库在 `skills/` 子目录，**日期层级**。
@@ -8,10 +8,10 @@
 
 ## 规范一：插件目录 —— 扁平排列
 
-- 插件目录直接平铺在本目录下，不分层（现状：attach / browser / computer / cron / okmon / qq-channel / scout / voice-chat）
+- 插件目录直接平铺在本目录下，不分层（现状：attach / browser / computer / cron / okmon / qq-channel / voice-chat）
 - 新插件加入：直接在本目录建子目录，附：
   - `README.md`（启动方式 + 配置 + 排障）
-  - `meta.json`（agent 自写的一句话摘要，evolvehub 索引信号，summary 必填）
+  - `meta.json`（agent 自写的一句话摘要，capability 索引信号，summary 必填）
 - 插件目录内部要求见附录「解耦契约」（独立进程、自带 config.json、data/ 自管）
 
 ## 规范二：skills/ —— 技能库：日期层级（只放 skill，不放插件）
@@ -25,16 +25,16 @@
 - day 目录内的 `README.md` = 当天技能的人工索引（进什么写一行什么）
 - 只写本机实测验证过的，带日期；环境变了（换模型/服务重建/端点变化）同步改 SKILL.md 里的「环境事实」
 - 账号令牌 / API key 不进技能目录（放 /tmp 用完即弃）
-- skill 目录同样带 `meta.json`（agent 自写一句话摘要），**进 evolvehub 索引**，与插件同规则；
+- skill 目录同样带 `meta.json`（agent 自写一句话摘要），**进 capability 索引**，与插件同规则；
   任务落在某 skill 适用范围时，先 `cat` 对应 SKILL.md 照做
 
 ---
 
 ## 附录：通用约定
 
-### evolvehub 索引判据（对插件与技能均生效）
+### capability 索引判据（对插件与技能均生效）
 
-- evolvehub（:8480）递归扫描本目录（`plugin_root`），**任意深度**含非空 `summary` 的
+- capability（:8480）递归扫描本目录（`plugin_root`），**任意深度**含非空 `summary` 的
   `meta.json` 的目录 → 自动建索引（插件与技能同规则）；分类容器目录、日期目录无 meta.json → 不被索引
 - 改完插件功能 → 同步更新其 README / meta.json →
   `curl -X POST http://127.0.0.1:8480/reindex` 刷索引
@@ -58,13 +58,12 @@
    —— **有平台约束**：browser / okmon 用了 Unix 专属 syscall（`Setsid` / `Setpgid` /
    `syscall.Kill`），computer 还需 X11 + ffmpeg + xdotool，voice-chat 需 Linux 音频，
    browser 需 chromium 二进制 → 这些插件**只能在 Linux 编译/运行**；
-   attach / cron / qq-channel / scout 跨平台可编译。scout 的嵌入后端是外部服务，跨平台不影响它
-   （接口就是 HTTP）。
+   attach / cron / qq-channel 跨平台可编译。
+   （插件与技能的语义检索已内置为主程序包 `internal/capability`，不再是本目录下的插件。）
 6. **仓库布局**：OkHuman 本体一个仓；本仓是**插件侧容器仓**，统一托管各插件源码
    （各插件保持独立 Go 模块 / Python 环境，可随时拆分为独立仓；本仓不做跨插件构建）。
    插件二进制、data/、含部署值/密钥的 config.json 均不入 git（含部署值者用 config.json.example
-   作模板）；okmon 的 config.json 只含端口与路径、无部署值，随仓入库；scout 的 config.json 可含
-   `embed.api_key`，已由本插件 `.gitignore` 挡住，入库的是 `config.example.json`。
+   作模板）；okmon 的 config.json 只含端口与路径、无部署值，随仓入库。
 
 ### OkHuman 主程序对插件无感知
 
