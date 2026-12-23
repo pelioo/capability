@@ -1,0 +1,148 @@
+# ============================================================================
+# okh-plugins 行尾 / 文本约定（插件仓）
+#
+# 本文件管 git：入库存什么字节、检出取什么字节。
+# 规则以主仓 ../OkHuman/.gitattributes 为基线（`.gitattributes` 与路径无关，可原样复用；
+# 根 `.gitignore` 不能复用，那边路径带 plugins/ 前缀）。本仓偏离基线三处：另补 `*.ps1`
+# （Windows 原生脚本，`eol=crlf`）与 `*.ckpt`（二进制），去掉主仓的 `.gofmt-baseline`
+# （本仓无该文件）。完整依据与实测数据见主仓 docs/code-style.md —— 外部参考，单独 clone
+# 本仓时不可达，缺失不影响执行本文件；本文件只留机器可读规则与提交现场必须看到的警告。
+#
+# 配套的根 `.editorconfig` 管编辑器侧（新建 / 保存时写什么行尾），与本文件互补、缺一不可：
+# 本文件只保证「入库字节」，工作区那份 CRLF 仍会污染 `gofmt -l` / `gofmt -w`。两侧后缀集合
+# 必须一致 —— 每个 `*.X binary` 都要在 `.editorconfig` 的二进制节里，每个 `eol=crlf` 都要有
+# 对应的 `end_of_line = crlf` 节；自检命令见 docs/maintain.md §1。
+#
+# 本文件只影响「之后的检出」，不重写已在工作区的文件 —— 已 CRLF 的文件要按主仓
+# docs/code-style.md §4 的配方重新检出一次才会变 LF：
+#   git ls-files -z | xargs -0 rm -f && git checkout -- .
+# 必须让文件先消失，否则 `checkout` / `checkout-index -f -a` / `restore` / `reset --hard`
+# 四条都被 stat 缓存跳过，静默无效。
+#
+# ⚠️ 配方会先删掉工作区全部受跟踪文件 —— 执行前确认 `git status --porcelain` 为空、
+#    并 `git diff` / `git diff --cached` 备份 patch，否则未提交的修改静默丢失（返回 0 无提示）。
+# ⚠️ 本文件尚未进 HEAD 时别用 `git reset --hard` 代替配方 —— 它会连暂存中的本文件一起删掉，
+#    仓库从此失去全部行尾规则，而 `git status` 依然干净。
+# ============================================================================
+
+# ---- 默认：所有文本以 LF 入库、以 LF 检出；git 自动识别二进制并跳过转换 ----
+# 这行是「没被下面显式列举的一切后缀」的兜底，删了会让以后新增后缀静默失去保护。
+# 注：Windows 上 `git add` 会提示 "CRLF will be replaced by LF" —— 正常现象，忽略即可。
+* text=auto eol=lf
+
+# ---- 显式文本后缀：意图声明，行为由上面的 `*` 行兜底 ----
+# 一律用 `text=auto`（而非强制 `text`）：强制 `text` 会把二进制也当文本，0x0d 被静默吞掉。
+# 本仓当前实际存在的后缀：.go .mod .sum .py .sh .md .json .html .example .gitignore
+#                          .gitattributes .editorconfig
+*.sh            text=auto eol=lf
+*.bash          text=auto eol=lf
+*.py            text=auto eol=lf
+*.go            text=auto eol=lf
+*.mod           text=auto eol=lf
+*.sum           text=auto eol=lf
+*.js            text=auto eol=lf
+*.html          text=auto eol=lf
+*.htm           text=auto eol=lf
+*.css           text=auto eol=lf
+*.svg           text=auto eol=lf
+*.json          text=auto eol=lf
+*.jsonc         text=auto eol=lf
+*.example       text=auto eol=lf
+*.md            text=auto eol=lf
+*.markdown      text=auto eol=lf
+*.yml           text=auto eol=lf
+*.yaml          text=auto eol=lf
+*.toml          text=auto eol=lf
+*.ini           text=auto eol=lf
+*.csv           text=auto eol=lf
+*.tsv           text=auto eol=lf
+*.txt           text=auto eol=lf
+.gitignore      text=auto eol=lf
+.gitattributes  text=auto eol=lf
+.editorconfig   text=auto eol=lf
+Makefile        text=auto eol=lf
+makefile        text=auto eol=lf
+Dockerfile      text=auto eol=lf
+LICENSE         text=auto eol=lf
+
+# ---- Windows 原生脚本：单独处理，保持 CRLF ----
+# cmd.exe 按 CRLF 解析 .bat/.cmd，LF 会导致 goto/call 标签错位；.ps1 习惯 CRLF
+# （PowerShell 5.1 能吃 LF，但 VS Code / PSScriptAnalyzer 默认 CRLF）。
+# 本仓当前 0 个，前瞻保留。
+*.bat           text=auto eol=crlf
+*.cmd           text=auto eol=crlf
+*.ps1           text=auto eol=crlf
+
+# ---- 二进制：任何行尾转换都会造成静默损坏 ----
+# 清单与主仓一致；本仓侧重点是 voice-chat 的模型权重（*.gguf / *.onnx / *.pt）、
+# scout 的 llama-server 与重资产（*.so / *.exe），以及声纹冒烟产生的音频。
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.avif  binary
+*.heic  binary
+*.jxl   binary
+*.ico   binary
+*.icns  binary
+*.bmp   binary
+*.svgz  binary
+*.pdf   binary
+*.zip   binary
+*.tar   binary
+*.gz    binary
+*.7z    binary
+*.rar   binary
+*.xz    binary
+*.bz2   binary
+*.iso   binary
+*.exe   binary
+*.dll   binary
+*.so    binary
+*.dylib binary
+*.a     binary
+*.o     binary
+*.wasm  binary
+*.jar   binary
+*.class binary
+*.pyc   binary
+*.whl   binary
+*.gguf  binary
+*.ggml  binary
+*.onnx  binary
+*.pt    binary
+*.pth   binary
+*.ckpt  binary
+*.safetensors binary
+*.bin   binary
+*.npz   binary
+*.npy   binary
+*.h5    binary
+*.pb    binary
+*.tflite binary
+*.mlmodel binary
+*.msgpack binary
+*.mp3   binary
+*.wav   binary
+*.flac  binary
+*.mp4   binary
+*.mov   binary
+*.mkv   binary
+*.avi   binary
+*.webm  binary
+*.woff  binary
+*.woff2  binary
+*.ttf   binary
+*.otf   binary
+*.ttc   binary
+*.eot   binary
+*.docx  binary
+*.xlsx  binary
+*.pptx  binary
+*.psd   binary
+*.ai    binary
+*.apk   binary
+*.dmg   binary
+*.db    binary
+*.sqlite binary

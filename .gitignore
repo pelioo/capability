@@ -1,0 +1,75 @@
+# 仓库级通用忽略（各插件目录另有自己的 .gitignore，规则更具体）
+# ---保留空行---
+# 插件：编译产物（-o 命名与裸 go build 两种都挡）/ 运行态 / 重资产
+# 注意：插件目录是「扁平平铺在仓库根下」的，规则不再带 plugins/ 前缀
+# 这些规则与各插件目录内的 .gitignore 重复，属跨平台兜底
+# （插件级规则只挡 Linux 无后缀二进制，Windows 的 .exe 需要下面这几条）
+attach/okattach
+attach/attach
+computer/xusectl
+computer/computer
+cron/okhuman-cron
+cron/cron
+okmon/okmon
+qq-channel/okhuman-qq-bridge
+qq-channel/qq-channel
+scout/scout
+browser/browserd
+browser/browserctl
+browser/cmd/browserd/browserd
+browser/cmd/browserctl/browserctl
+/scout
+*.log
+index.json
+# 可含 api_key（在线嵌入服务商）：模板见 config.example.json
+config.json
+# save() 的唯一 tmp（原子写）：进程被 kill 时可能残留
+/.index-*.tmp
+# Windows 编译产物（GOOS=windows go build -o xxx.exe）
+*.exe
+*.dll
+*.pdb
+**/data/
+**/archive/
+scout/index.json
+scout/models/
+scout/llama-server
+
+# voice-chat：Python 环境与模型权重
+voice-chat/venv/
+voice-chat/kokoro_venv/
+voice-chat/asr/
+voice-chat/data/
+voice-chat/speaker/enrollments/
+voice-chat/speaker/__pycache__/
+**/__pycache__/
+*.pyc
+*.gguf
+*.ggml
+*.onnx
+*.so
+# 运行日志
+*.log
+# 编辑器 / IDE 个人配置（要共享单个调试配置：写 .vscode/* 并 !.vscode/launch.json；
+# 注意 git 不能"重新包含"被排除目录下的文件，故必须用 .vscode/* 而非 .vscode/）
+.idea/
+.vscode/
+# WorkBuddy 工作区数据（IDE 配置 / 记忆 / 审查报告，本地私有，不入库）
+.workbuddy/
+# 其它 Agent 会话/工具残留的临时目录（勿入库）
+.ipynb_checkpoints/
+.reasonix/
+.pi/
+.probe/
+# 审查残留（漏进暂存区会被提交进仓）
+.rv/
+# 仅根目录：加锚定避免误吞 docs/ 等子目录下同名文件
+/staged*.diff
+# BitFun IDE 本地状态（搜索索引/缓存，本地私有，不入库）
+.bitfun/
+/.bitfun/search/flashgrep-index/
+# OpenBitFun 工具链本地状态（检索索引/缓存，本地私有，不入库）
+.openbitfun/
+/.openbitfun/search/flashgrep-index/
+# 排除技能文件夹
+skills/
